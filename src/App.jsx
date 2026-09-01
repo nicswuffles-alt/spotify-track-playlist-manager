@@ -1,5 +1,5 @@
 import { useState } from "react";
-import "./App.css";
+import TrackTable from "./TrackTable";
 
 function App() {
   const [formData, setFormData] = useState({
@@ -12,6 +12,8 @@ function App() {
   });
 
   const [errors, setErrors] = useState({});
+  const [tracks, setTracks] = useState([]);
+  const [selectedTrack, setSelectedTrack] = useState(null);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -20,68 +22,91 @@ function App() {
       ...formData,
       [name]: value,
     });
+
+    setErrors({
+      ...errors,
+      [name]: "",
+    });
   };
 
   const validateForm = () => {
-    let newErrors = {};
+    const newErrors = {};
 
-    if (formData.trackTitle.trim().length < 3) {
-      newErrors.trackTitle = "Track title must be at least 3 characters.";
+    if (!formData.trackTitle.trim()) {
+      newErrors.trackTitle = "Track title is required.";
     }
 
-    if (formData.genre.trim() === "") {
-      newErrors.genre = "Please enter a genre.";
+    if (!formData.genre.trim()) {
+      newErrors.genre = "Genre is required.";
     }
 
-    if (formData.artistName.trim() === "") {
-      newErrors.artistName = "Please enter an artist name.";
+    if (!formData.artistName.trim()) {
+      newErrors.artistName = "Artist name is required.";
     }
 
-    if (
-      formData.rating === "" ||
+    if (!formData.rating) {
+      newErrors.rating = "Rating / BPM is required.";
+    } else if (
       Number(formData.rating) < 1 ||
       Number(formData.rating) > 100
     ) {
       newErrors.rating = "Rating must be between 1 and 100.";
     }
 
-    if (formData.recordLabel.trim() === "") {
-      newErrors.recordLabel = "Please enter a record label.";
+    if (!formData.recordLabel.trim()) {
+      newErrors.recordLabel = "Record label is required.";
     }
 
-    if (formData.userRole === "") {
+    if (!formData.userRole) {
       newErrors.userRole = "Please select a user role.";
     }
 
-    setErrors(newErrors);
-
-    return Object.keys(newErrors).length === 0;
+    return newErrors;
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (validateForm()) {
-      alert("Track successfully added!");
+    const validationErrors = validateForm();
 
-      setFormData({
-        trackTitle: "",
-        genre: "",
-        artistName: "",
-        rating: "",
-        recordLabel: "",
-        userRole: "",
-      });
-
-      setErrors({});
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      return;
     }
+
+    const newTrack = {
+      ...formData,
+      id: Date.now(),
+    };
+
+    setTracks([...tracks, newTrack]);
+
+    alert("Track successfully added!");
+
+    setFormData({
+      trackTitle: "",
+      genre: "",
+      artistName: "",
+      rating: "",
+      recordLabel: "",
+      userRole: "",
+    });
+
+    setErrors({});
+  };
+
+  const handleSelectTrack = (track) => {
+    setSelectedTrack(track);
+    console.log("Selected track:", track);
   };
 
   return (
     <div className="app">
       <div className="container">
         <h1>Spotify Track & Playlist Manager</h1>
-        <p className="subtitle">Add and manage your favorite tracks</p>
+        <p className="subtitle">
+          Add and manage your favorite tracks
+        </p>
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">
@@ -107,7 +132,9 @@ function App() {
               onChange={handleChange}
               placeholder="Pop, Rock, Indie, Jazz"
             />
-            {errors.genre && <span className="error">{errors.genre}</span>}
+            {errors.genre && (
+              <span className="error">{errors.genre}</span>
+            )}
           </div>
 
           <div className="form-group">
@@ -135,7 +162,9 @@ function App() {
               min="1"
               max="100"
             />
-            {errors.rating && <span className="error">{errors.rating}</span>}
+            {errors.rating && (
+              <span className="error">{errors.rating}</span>
+            )}
           </div>
 
           <div className="form-group">
@@ -186,6 +215,23 @@ function App() {
 
           <button type="submit">Add Track</button>
         </form>
+
+        <TrackTable
+          tracks={tracks}
+          onSelectTrack={handleSelectTrack}
+        />
+
+        {selectedTrack && (
+          <div className="selected-track">
+            <h3>Selected Track</h3>
+            <p>
+              <strong>Track:</strong> {selectedTrack.trackTitle}
+            </p>
+            <p>
+              <strong>Artist:</strong> {selectedTrack.artistName}
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );
