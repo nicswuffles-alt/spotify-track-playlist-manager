@@ -1,122 +1,194 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState } from "react";
+import "./App.css";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [formData, setFormData] = useState({
+    trackTitle: "",
+    genre: "",
+    artistName: "",
+    rating: "",
+    recordLabel: "",
+    userRole: "",
+  });
+
+  const [errors, setErrors] = useState({});
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setFormData({
+      ...formData,
+      [name]: value,
+    });
+  };
+
+  const validateForm = () => {
+    let newErrors = {};
+
+    if (formData.trackTitle.trim().length < 3) {
+      newErrors.trackTitle = "Track title must be at least 3 characters.";
+    }
+
+    if (formData.genre.trim() === "") {
+      newErrors.genre = "Please enter a genre.";
+    }
+
+    if (formData.artistName.trim() === "") {
+      newErrors.artistName = "Please enter an artist name.";
+    }
+
+    if (
+      formData.rating === "" ||
+      Number(formData.rating) < 1 ||
+      Number(formData.rating) > 100
+    ) {
+      newErrors.rating = "Rating must be between 1 and 100.";
+    }
+
+    if (formData.recordLabel.trim() === "") {
+      newErrors.recordLabel = "Please enter a record label.";
+    }
+
+    if (formData.userRole === "") {
+      newErrors.userRole = "Please select a user role.";
+    }
+
+    setErrors(newErrors);
+
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    if (validateForm()) {
+      alert("Track successfully added!");
+
+      setFormData({
+        trackTitle: "",
+        genre: "",
+        artistName: "",
+        rating: "",
+        recordLabel: "",
+        userRole: "",
+      });
+
+      setErrors({});
+    }
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="app">
+      <div className="container">
+        <h1>Spotify Track & Playlist Manager</h1>
+        <p className="subtitle">Add and manage your favorite tracks</p>
 
-      <div className="ticks"></div>
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label>Track Title</label>
+            <input
+              type="text"
+              name="trackTitle"
+              value={formData.trackTitle}
+              onChange={handleChange}
+              placeholder="Enter track title"
+            />
+            {errors.trackTitle && (
+              <span className="error">{errors.trackTitle}</span>
+            )}
+          </div>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+          <div className="form-group">
+            <label>Genre</label>
+            <input
+              type="text"
+              name="genre"
+              value={formData.genre}
+              onChange={handleChange}
+              placeholder="Pop, Rock, Indie, Jazz"
+            />
+            {errors.genre && <span className="error">{errors.genre}</span>}
+          </div>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+          <div className="form-group">
+            <label>Artist Name</label>
+            <input
+              type="text"
+              name="artistName"
+              value={formData.artistName}
+              onChange={handleChange}
+              placeholder="Enter artist name"
+            />
+            {errors.artistName && (
+              <span className="error">{errors.artistName}</span>
+            )}
+          </div>
+
+          <div className="form-group">
+            <label>Rating / BPM (1-100)</label>
+            <input
+              type="number"
+              name="rating"
+              value={formData.rating}
+              onChange={handleChange}
+              placeholder="1-100"
+              min="1"
+              max="100"
+            />
+            {errors.rating && <span className="error">{errors.rating}</span>}
+          </div>
+
+          <div className="form-group">
+            <label>Record Label Name</label>
+            <input
+              type="text"
+              name="recordLabel"
+              value={formData.recordLabel}
+              onChange={handleChange}
+              placeholder="Enter record label"
+            />
+            {errors.recordLabel && (
+              <span className="error">{errors.recordLabel}</span>
+            )}
+          </div>
+
+          <div className="form-group">
+            <label>User Role</label>
+
+            <div className="radio-group">
+              <label>
+                <input
+                  type="radio"
+                  name="userRole"
+                  value="Creator"
+                  checked={formData.userRole === "Creator"}
+                  onChange={handleChange}
+                />
+                Creator
+              </label>
+
+              <label>
+                <input
+                  type="radio"
+                  name="userRole"
+                  value="Listener"
+                  checked={formData.userRole === "Listener"}
+                  onChange={handleChange}
+                />
+                Listener
+              </label>
+            </div>
+
+            {errors.userRole && (
+              <span className="error">{errors.userRole}</span>
+            )}
+          </div>
+
+          <button type="submit">Add Track</button>
+        </form>
+      </div>
+    </div>
+  );
 }
 
-export default App
+export default App;
