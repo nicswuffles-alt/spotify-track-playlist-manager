@@ -1,5 +1,6 @@
 import { useState } from "react";
 import TrackTable from "./TrackTable";
+import "./App.css";
 
 function App() {
   const [formData, setFormData] = useState({
